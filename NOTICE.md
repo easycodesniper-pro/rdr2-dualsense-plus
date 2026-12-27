@@ -12,3 +12,8 @@ This repository carries the Windows mod source, build and test dependencies, and
 - The two embedded leather and wood sounds in `gear_foley.h` are original sound effects generated with Sound and edited for the controller. Other game sounds are resolved from the player's local installation at runtime.
 
 Game files, PlayStation icon textures, Script Hook RDR2 and Lenny's Mod Loader are not supplied or licensed by this project. Their owners retain their respective rights. This project is for single-player Story Mode only.
+
+### Original upstream dependency notice
+
+Third-party components:
+- nlohmann/json (mod/third_party/json.hpp) - MIT License, Copyright (c) 2013-2022 Niels Lohmann
