@@ -1,6 +1,6 @@
 # RDR2 DualSense Plus
 
-**An open-source DualSense controller mod for Red Dead Redemption 2 Story Mode on Windows.**
+**A DualSense controller mod for Red Dead Redemption 2 Story Mode on Windows.**
 
 Feel the bowstring tighten under your trigger finger and the change in hoofbeats as your horse crosses a wooden bridge. Hear a rifle bolt slide home through the controller speaker. Use the touchpad to open the map, journal or satchel. You can even whistle into the controller microphone to call your horse.
 
@@ -56,7 +56,13 @@ Gestures work during free play. Aiming disables the Eagle Eye gesture and vertic
 
 [Build from source](docs/setup.en.md#build-from-source) · [Trigger profiles](mod/src/trigger_profiles.h) · [Mechanical sound mapping](mod/src/mechanism.h) · [Report an issue][issues] · [Release notes][history]
 
-Released under the [MIT license](LICENSE). Thanks to OldKrab, TochaRude and vStar925, the creator of the optional PS5 icon pack. See [third-party notices](NOTICE.md).
+## License and credits
+
+Original Plus contributions are available under the [MIT + No Claude license (MITNC-1.0)](LICENSE). This source-available license excludes Anthropic and the other parties defined in Section 2. Independent users can choose their own development tools subject to that section.
+
+The upstream mod retains its [original MIT license](LICENSES/MIT.txt). Third-party components keep their respective licenses. Copies previously distributed under MIT retain those terms. See [license scope and third-party notices](NOTICE.md).
+
+Thanks to OldKrab, TochaRude and vStar925, the creator of the optional PS5 icon pack.
 
 [download]: https://github.com/easycodesniper-pro/rdr2-dualsense-plus/releases/latest
 [history]: https://github.com/easycodesniper-pro/rdr2-dualsense-plus/releases

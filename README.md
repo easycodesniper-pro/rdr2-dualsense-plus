@@ -1,6 +1,6 @@
 # RDR2 DualSense Plus
 
-**《荒野大镖客 2》PC 故事模式的开源 DualSense 手柄增强模组。**
+**《荒野大镖客 2》PC 故事模式的 DualSense 手柄增强模组。**
 
 模组让 PS5 手柄的自适应扳机、握把震动、扬声器和灯光随游戏里的动作与环境变化。拉弓时，扳机会逐渐变重。骑马从雪地跑上木桥时，握把传来的触感也会随路面改变。开启口哨识别后，你还可以对着手柄吹口哨召马。
 
@@ -56,7 +56,13 @@
 
 [从源码构建](docs/setup.md#从源码构建)　·　[武器阻力曲线](mod/src/trigger_profiles.h)　·　[机械拟音映射](mod/src/mechanism.h)　·　[报告问题][issues]　·　[版本记录][history]
 
-项目采用 [MIT 许可](LICENSE)。感谢 OldKrab、TochaRude 和可选 PS5 图标包作者 vStar925。详见[第三方声明](NOTICE.md)。
+## 许可与致谢
+
+Plus 的原创部分采用 [MIT + No Claude（MITNC-1.0）](LICENSE)。源码公开，许可第 2 条排除了 Anthropic 及条款所定义的关联方。独立用户仍可按该条款为自己的项目选择开发工具。
+
+上游模组保留[原 MIT 许可](LICENSES/MIT.txt)，第三方组件沿用各自的许可。此前按 MIT 发布的副本继续适用原条款。详见[许可范围与第三方声明](NOTICE.md)。
+
+感谢 OldKrab、TochaRude 和可选 PS5 图标包作者 vStar925。
 
 [download]: https://github.com/easycodesniper-pro/rdr2-dualsense-plus/releases/latest
 [history]: https://github.com/easycodesniper-pro/rdr2-dualsense-plus/releases
