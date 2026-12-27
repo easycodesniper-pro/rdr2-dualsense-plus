@@ -57,6 +57,7 @@ struct OutputState {
     int mute_led = -1;             // 0 off, 1 on, 2 pulse, -1 = leave alone
     int trigger_power_reduction = 0;
     bool speaker_enabled = false;
+    bool bow_probe = false;       // local diagnostics only, never encoded in the controller payload
 };
 
 class DualSense {

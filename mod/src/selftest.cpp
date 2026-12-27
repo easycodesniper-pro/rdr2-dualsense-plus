@@ -669,8 +669,8 @@ int run_selftests(const fs::path& data) {
         Rig r(cat.resolve_name("WEAPON_BOW"));
         r.feed({0});
         auto rz = fx::zones_of(r.frames.back().r2);
-        CHECK(r.frames.back().r2[0] == fx::FEEDBACK && rz[1] == 1 && rz[9] == 2,
-              "bow ready has light preload and leaves six levels to tighten the string");
+        CHECK(r.frames.back().r2[0] == fx::FEEDBACK && rz[1] == 1 && rz[5] == 5 && rz[9] == 5,
+              "bow ready reaches firm resistance by mid-travel");
         r.pull(200, 10).hold(200, 3.5);
         auto dz = fx::zones_of(r.frames.back().r2);
         CHECK(r.frames.back().r2[0] == fx::FEEDBACK && dz[2] == 8 && dz[9] == 8,
@@ -825,6 +825,23 @@ int run_selftests(const fs::path& data) {
         const auto original = out;
         CHECK(lib.speaker_sound(c, out), "hammer_cock has a mechanical fallback");
         CHECK(lib.render(c, out) && out == original, "audible cache cannot modify haptics");
+        {
+            Cue accent{"bow_anchor"};
+            Stereo grip;
+            CHECK(lib.render(accent, grip) && !grip.empty(), "full-draw right grip accent renders");
+            float l = 0, r = 0;
+            for (size_t i=0; i+1<grip.size(); i+=2) {
+                l = std::max(l,std::fabs(grip[i]));
+                r = std::max(r,std::fabs(grip[i+1]));
+            }
+            CHECK(l < 0.01f && r > 0.25f && r < 0.60f && !lib.speaker_sound(accent, grip),
+                  "anchor is right-only, with no speaker sound");
+            SpeakerRouter stroke;
+            Cue back{"pump_back"}, forward{"pump_forward"}, shell{"reload_shell"};
+            auto hear = [&](const Cue& cue, double at) { return stroke.allow(cue,2,false,false,at); };
+            CHECK(hear(back,2.0) && !hear(back,2.085) && hear(forward,2.094) && hear(back,2.11) &&
+                  hear(back,2.30) && hear(shell,2.33) && hear(shell,2.43), "deduplicate rear detent only");
+        }
         CHECK(HapticLibrary::speaker_category("hammer_cock") == SpeakerCategory::Mech &&
               HapticLibrary::speaker_category("reload_round") == SpeakerCategory::Actions &&
               HapticLibrary::speaker_category("gun_draw") == SpeakerCategory::Actions &&
@@ -893,6 +910,23 @@ int run_selftests(const fs::path& data) {
                 peak = std::max(peak, std::fabs(mono));
             }
             CHECK(valid && peak > 0.15f && peak <= 0.901f, name);
+            if (HapticLibrary::speaker_category(sc.name) == SpeakerCategory::Mech ||
+                sc.name == "reload_round" || sc.name == "reload_shell" || sc.name == "stripper_clip" ||
+                sc.name.starts_with("mag_") || sc.name == "slide_release" ||
+                sc.name.starts_with("topbreak_") || sc.name.starts_with("breech_") || sc.name == "cylinder_gate") {
+                const double ms = rendered.size() / 96.0;
+                const bool pair = sc.name.find("_cycle") != std::string::npos;
+                CHECK(peak < 0.40f && (pair ? ms > 180 && ms < 342 : ms > 42 && ms < 170), name);
+                sc.variant = 0;
+                sc.gain = 1;
+                Stereo full, soft;
+                CHECK(lib.speaker_sound(sc, full) && !full.empty(), name);
+                sc.gain = 0.5f;
+                CHECK(lib.speaker_sound(sc, soft) && full.size()==soft.size() &&
+                      std::equal(soft.begin(),soft.end(),full.begin(),[](float a,float b) {
+                          return std::fabs(2*a-b)<0.00001f;
+                      }), "mechanical gain is linear and independent of the grip");
+            }
             sc.gain = 0;
             CHECK(!lib.speaker_sound(sc, rendered), name);
         }

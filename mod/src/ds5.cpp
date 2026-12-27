@@ -637,6 +637,17 @@ bool DualSense::send_haptics(const uint8_t* pcm64) {
     return ok != FALSE;
 }
 
+// The input was captured BEFORE this write. It describes the previously active
+// effect, not an acknowledgement of the new command or a physical force reading.
+static void log_bow_probe(const InputState& s, const OutputState& out, bool written, bool usb) {
+    const auto z = fx::zones_of(out.r2);  // FEEDBACK levels or VIBRATION amplitudes after global scaling
+    LOGI("bow HID: %s write=%s R2=%d cmd=0x%02X z1/2/4/6/8/9=%d/%d/%d/%d/%d/%d "
+         "prev_feedback=0x%02X prev_effects=0x%02X prev_mode=%d prev_status=%d prev_stop=%d",
+         usb ? "USB" : "BT", written ? "ok" : "FAILED", s.r2, unsigned(out.r2[0]),
+         z[1], z[2], z[4], z[6], z[8], z[9], unsigned(s.r2_feedback), unsigned(s.effect_state),
+         s.effect_state & 15, (s.r2_feedback >> 4) & 15, s.r2_feedback & 15);
+}
+
 void DualSense::loop() {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
     std::vector<uint8_t> buf(128);
@@ -650,6 +661,7 @@ void DualSense::loop() {
         bool first_report = true;
         int count = 0;
         double rate_t = now_s();
+        double next_bow_probe = -1;  // scoped to this connection and reset between draws
         bool pending = false;
         OVERLAPPED ov{};
         while (running_) {
@@ -710,7 +722,18 @@ void DualSense::loop() {
             }
             OutputState out;
             try {
-                if (handler_ && handler_(s, out)) write(out, false);
+                const bool send = handler_ && handler_(s, out);
+                if (!send || !out.bow_probe) next_bow_probe = -1;
+                if (send) {
+                    // Bypass deduplication for this report only. Never send a second packet
+                    // or force a refresh on a timer tick with stale input.
+                    const bool probe = out.bow_probe && s.fresh && !is_ds4() && s.t >= next_bow_probe;
+                    const bool written = write(out, probe);
+                    if (probe) {
+                        next_bow_probe = s.t + 0.130;
+                        log_bow_probe(s, out, written, usb());
+                    }
+                }
             } catch (const std::exception& e) {
                 LOGE("controller handler: %s", e.what());
             }

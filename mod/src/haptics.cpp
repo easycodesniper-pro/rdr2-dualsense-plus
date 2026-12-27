@@ -2,6 +2,7 @@
 
 #include "dsp.h"
 #include "gear_foley.h"
+#include "mechanism.h"
 #include "log.h"
 
 #include <fstream>
@@ -38,6 +39,11 @@ void HapticLibrary::load(const fs::path& recipes_json, GameAudio* game) {
         LOGE("haptics.json: %s", e.what());
         recipes_ = json::object();
     }
+    if (!recipes_.contains("bow_anchor"))
+        recipes_["bow_anchor"] = {{"layers", json::array({
+            {{"type","tone"}, {"hz",95}, {"to_hz",148}, {"attack_ms",14},
+             {"decay_ms",17}, {"amp",0.41f}, {"pan",1.0f}}
+        })}};
     int n = 0;
     for (auto& [name, r] : recipes_.items()) {
         if (name.empty() || name[0] == '_') continue;
@@ -385,7 +391,16 @@ bool SpeakerRouter::allow(const Cue& cue, int mode, bool ambient, bool ui, doubl
             last_wheel_ = now;
         }
         return true;
-    case SpeakerCategory::Mech: return mode >= 2;
+    case SpeakerCategory::Mech:
+        if (mode < 2) return false;
+        // A single pull may report the same rearward stroke at two detents.
+        if (cue.name == "pump_back" || cue.name == "slide_small_back") {
+            if (last_stroke_ == cue.name && now >= last_stroke_t_ && now - last_stroke_t_ < 0.13)
+                return false;
+            last_stroke_ = cue.name;
+            last_stroke_t_ = now;
+        } else last_stroke_.clear();
+        return true;
     case SpeakerCategory::Actions:
         if (mode < 2) return false;
         // The generic gun_* haptic also fires on non-weapons. Respect the classifier.
@@ -541,9 +556,14 @@ bool HapticLibrary::speaker_sound(const Cue& cue, Stereo& out) {
         }
     }
     if (shoulder) return leather();
+    if (spec.cat == SpeakerCategory::Mech || std::string_view(spec.role) == "reload") {
+        const int take = cue.variant >= 0 ? cue.variant : rng_.below(2);
+        if (!mechanism::render(cue.name, scale, speed, take, out)) return false;
+        if (!speaker_reported_.emplace(cue.name + "/foley").second) return true;
+        return finish("foley","mechanical action");
+    }
     const bool tick = cue.name == "deadeye_mark" || cue.name == "reel_click" || cue.name == "wheel_tick";
-    if (!spec.carry && !tick && spec.cat != SpeakerCategory::Mech && std::string(spec.role) != "reload")
-        return false;
+    if (!spec.carry && !tick) return false;
     try {
         // The same action timing as the haptics, in a separate cache and audible frequency range.
         const float fm = cue.name == "deadeye_mark" ? 6.5f : cue.name == "reel_click" ? 4.0f : 5.0f;

@@ -34,6 +34,8 @@ struct SpeakerRouter {
 private:
     double last_reel_ = -10.0;
     double last_wheel_ = -10.0;
+    double last_stroke_t_ = -10.0;
+    std::string last_stroke_;
 };
 
 class HapticLibrary {
@@ -48,7 +50,7 @@ public:
     std::vector<std::vector<int>> kicks(const std::string& name);
     static SpeakerCategory speaker_category(const std::string& name);
     // Sound for the controller speaker: a labelled game recording for this cue if there is one,
-    // else an audible version of the haptic (with variant selection and cue.gain scaling).
+    // then dedicated equipment or mechanical foley, or a shaped UI/action recipe.
     bool speaker_sound(const Cue& cue, Stereo& out);
     std::string source(const std::string& name);
 

@@ -1,17 +1,19 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Configure an existing DualSense for RDR2 2.2.4 installation with Speaker+ 1.6 or 1.7.
+Configure an existing DualSense for RDR2 2.2.4 installation with Speaker+ 1.6 through 1.8.
 .DESCRIPTION
 Close the game first. Only the PS shortcuts and touchpad bindings change by
 default. TuneFeedback also sets the feedback values below, including full
-speaker volume and microphone whistle detection. Restore replaces the entire
+speaker volume and microphone whistle detection. QuietRiding changes only the
+automatic trigger pulses while riding and leaves hoof haptics alone. Restore replaces the entire
 INI with DualSenseRDR2.ini.before-plus.bak. Use -WhatIf to preview either operation.
 #>
 [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName='Apply')]
 param(
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$GameDir,
     [Parameter(ParameterSetName='Apply')][switch]$TuneFeedback,
+    [Parameter(Mandatory,ParameterSetName='Riding')][switch]$QuietRiding,
     [Parameter(Mandatory,ParameterSetName='Restore')][switch]$Restore
 )
 Set-StrictMode -Version Latest
@@ -43,8 +45,8 @@ foreach ($path in @("$root\RDR2.exe", "$root\DualSenseRDR2.asi", $core, $ini)) {
 }
 # Inspect version strings without loading or executing the installed DLL.
 $binary = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($core))
-if ($binary -notmatch '(?<![\d.])2\.2\.4\x00' -or $binary -notmatch 'Speaker\+ 1\.[67] loaded\b') {
-    throw 'This tool requires the DualSense 2.2.4 core with Speaker+ 1.6 or 1.7.'
+if ($binary -notmatch '(?<![\d.])2\.2\.4\x00' -or $binary -notmatch 'Speaker\+ 1\.[678] loaded\b') {
+    throw 'This tool requires the DualSense 2.2.4 core with Speaker+ 1.6 through 1.8.'
 }
 $hasBackup = Test-Path -LiteralPath $backup
 if ($hasBackup) { Assert-LocalFile $backup }
@@ -63,14 +65,17 @@ if ($Restore) {
         }
     }
     $action = 'Enable PS shortcuts and touchpad gestures'
-    if ($TuneFeedback) {
+    if ($QuietRiding) {
+        $settings = [ordered]@{ Triggers = [ordered]@{ RidingPulse=0 } }
+        $action = 'Disable automatic riding pulses on both triggers only'
+    } elseif ($TuneFeedback) {
         $settings['Mic'] = [ordered]@{ WhistleForHorse=1; Sensitivity='1.6'; Cooldown=3 }
         $settings['Speaker'] = [ordered]@{ Mechanics=2; Volume=1; Ambient=1; UI=1 }
         $settings['Haptics'] = [ordered]@{
-            Enabled=1; Actions='0.5'; WheelClick='0.6'; Footsteps='0.35'; Horse='0.3'; Weather='0.3'
+            Enabled=1; Actions='0.5'; WheelClick='0.6'; Footsteps='0.35'; Horse='0.5'; Weather='0.3'
         }
-        $settings['Triggers'] = [ordered]@{ Enabled=1; RidingPulse=1; AimResistance=2 }
-        $action += ', enable whistle detection, set speaker volume to 100%, enable full aim resistance and tune feedback'
+        $settings['Triggers'] = [ordered]@{ Enabled=1; RidingPulse=0; AimResistance=2 }
+        $action += ', enable whistle detection, set speaker volume to 100%, disable trigger gait pulses and tune feedback'
     }
     # Keep the original UTF-8 BOM, line endings, comments and unrelated keys.
     $bom = if ($old.StartsWith([string][char]0xFEFF, [StringComparison]::Ordinal)) { 1 } else { 0 }

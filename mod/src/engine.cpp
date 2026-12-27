@@ -827,21 +827,24 @@ fx::Block WeaponEngine::update_bow(int raw, double now, EngineFrame& f, const Ga
     double draw_s = std::max(1.0f, jnum(bow_, "draw_ms", 900)) / 1000 / speed();
     float hi = clampv(jnum(bow_, "strength_to", 8), 1.0f, 8.0f);
     float lo = clampv(jnum(bow_, "strength_from", 4), 1.0f, hi);
-    // Keep more headroom for people who pull R2 all the way before the
-    // character has started drawing. Standard bow: 1..2 at rest, 8 at full draw.
-    const float preload = std::max(1.0f, lo - 2.0f);
+    // The physical pull often finishes before the next few game frames. Arm
+    // the whole travel while aiming, then increase load with the measured pose.
+    const float preload = std::min(hi, lo + 1.0f);
     const float lead = clampv(jnum(bow_, "rest_strength", 3) - 2.0f, 1.0f, preload);
     auto& b = bow_motion_;
     const bool fired = g.valid && ((g.shooting && !was_shooting_) ||
                                     (g.clip >= 0 && last_clip_ >= 0 && g.clip < last_clip_));
     was_shooting_ = g.shooting;
     last_clip_ = g.clip;
-    auto ramp = [&](float front, float back) {
+    auto ramp = [&](float tension, float dip = 0.0f) {
         Zones z{};
-        float span = float(std::max(1, 9 - pos));
+        const float span = float(std::min(4, 9 - pos));
         for (int i = pos; i < fx::kZones; ++i) {
-            float u = float(i - pos) / span;
-            z[i] = clampv(int(std::lround(front + (back - front) * u)), 1, 8);
+            const float u = std::min(1.0f, (i - pos) / span);
+            const float initial = lead + (preload - lead) * u;
+            // Ease the very first zone so relaxing the finger still feels natural.
+            const float full = i == pos ? std::min(lo, hi) : hi;
+            z[i] = clampv(int(std::lround(initial + (full - initial) * tension + dip)), 1, 8);
         }
         return z;
     };
@@ -914,7 +917,7 @@ fx::Block WeaponEngine::update_bow(int raw, double now, EngineFrame& f, const Ga
             game_rt_ = 0;
             fx::Block k;
             if (kick_.block(float(now - kick_t_), slow(), k)) return k;
-            return fx::multi_feedback(ramp(lead, preload));
+            return fx::multi_feedback(ramp(0));
         }
     }
     if (state_ == "draw") {
@@ -945,21 +948,27 @@ fx::Block WeaponEngine::update_bow(int raw, double now, EngineFrame& f, const Ga
             bow_creak_stage_ = 1;
             bow_strain_t_ = now;
             Cue c = cue(jstr(bow_, "creak", "bow_creak"), 1.0f);
+            c.has_pan = true;
+            c.pan = 0.7f;
             c.speaker = false;
             f.cues.push_back(c);
         } else if (bow_creak_stage_ == 1 && p >= 0.95f) {
             bow_creak_stage_ = 2;
             bow_strain_t_ = now;
             Cue c = cue(jstr(bow_, "creak", "bow_creak"), 1.3f);
+            c.has_pan = true;
+            c.pan = 0.9f;
             c.speaker = false;
             f.cues.push_back(c);
+            // One right-grip accent when the string reaches the anchor point.
+            // It never takes over R2, even if the finger is already at the stop.
+            f.cues.push_back(cue("bow_anchor"));
         }
         // Keep the force rising over time even in the last physical zone.
         // Slightly firmer at the end. The high-tension band removes pose jitter.
         const float t = std::min(1.0f, p / 0.96f);
         const float load = t * (0.82f + 0.18f * t);
-        float front = lead + (hi - lead) * load;
-        float back = preload + (hi - preload) * load;
+        float dip = 0;
         if (p < 0.84f) b.full_t = -1;
         const bool first_full = p >= 0.95f && b.full_t < 0;
         if (first_full) b.full_t = now;
@@ -969,9 +978,7 @@ fx::Block WeaponEngine::update_bow(int raw, double now, EngineFrame& f, const Ga
         if (tremor > 0.05f) {
             float depth = std::min(2.2f, jnum(bow_, "tremor_depth", 2) * std::min(1.2f, tremor));
             float wave = 0.5f * std::sin(2 * kPi * jnum(bow_, "tremor_hz", 9) * float(now)) - 0.5f;
-            float dip = depth * wave;
-            front = std::max(1.0f, front + dip);
-            back = std::max(1.0f, back + dip);
+            dip = depth * wave;
             if (now - bow_strain_t_ >= 0.35) {
                 bow_strain_t_ = now;
                 Cue c = cue(jstr(bow_, "creak", "bow_creak"), clampv(0.55f + 0.45f * tremor, 0.55f, 1.1f));
@@ -981,7 +988,7 @@ fx::Block WeaponEngine::update_bow(int raw, double now, EngineFrame& f, const Ga
         }
         // Keep solid FEEDBACK (0x21) through full draw rather than dropping into VIBRATION (0x26),
         // which oscillates on/off and halves steady holding resistance.
-        const Zones z = ramp(front, back);
+        const Zones z = ramp(load, dip);
         b.force = z[cal_.zone_of(raw)];
         if (now == draw_t_) report("start");
         if (first_half) report("half");

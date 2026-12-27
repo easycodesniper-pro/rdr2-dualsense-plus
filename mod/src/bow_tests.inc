@@ -13,6 +13,27 @@
         };
         auto force = [](const Rig& r) { return fx::zones_of(r.frames.back().r2)[9]; };
 
+        // First reports arrive before the hands have appreciably moved.
+        Rig fast(cat.resolve_name("WEAPON_BOW"));
+        pose(fast, 0.297f, 2, 0);
+        const auto armed = fx::zones_of(fast.frames.back().r2);
+        CHECK((armed == std::array<int,10>{0,1,2,3,4,5,5,5,5,5}),
+              "The complete spatial ramp is armed before R2 starts moving");
+        bool preloaded = true;
+        for (int raw : {26, 52, 80, 105, 128, 205, 255}) {
+            pose(fast, 0.297f, 1, raw);
+            preloaded &= fx::zones_of(fast.frames.back().r2) == armed &&
+                         fast.frames.back().game_rt == (raw < 51 ? 0 : 255);
+        }
+        CHECK(preloaded && !fast.count("bow_anchor"), "Fast physical pull stays progressive with a stationary pose");
+        pose(fast, 0.557f, 16);
+        const auto loaded = fx::zones_of(fast.frames.back().r2);
+        CHECK(loaded[0] == 0 && loaded[1] == 4 && loaded[2] == 8 && loaded[9] == 8 &&
+              fast.count("bow_anchor") == 1, "Full draw loads all zones past the short lead-in with one grip accent");
+        printf("  Bow 1.8: travel:");
+        for (int n : armed) printf(" %d", n);
+        printf("\n");
+
         // Only the rest and end spans come from observed poses. Interpolate
         // the intermediate frames at two rates, keeping physical R2 bottomed.
         for (int reports : {4, 10}) {
@@ -34,9 +55,9 @@
                 smooth &= level >= last && (!last || level - last <= 1) && draw.frames.back().game_rt == 255;
                 last = level;
             }
-            CHECK(smooth && levels.size() == 7 && *levels.begin() == 2 && last == 8,
-                  "R2 stays fully pulled while the seven distinct resistance levels rise with arm motion");
-            printf("  Bow 1.7: %.3f m, %.1f Hz, bottomed R2 force:", end, 250.0 / reports);
+            CHECK(smooth && levels.size() == 4 && *levels.begin() == 5 && last == 8,
+                  "R2 stays fully pulled while the remaining four resistance levels rise with arm motion");
+            printf("  Bow 1.8: %.3f m, %.1f Hz, bottomed R2 force:", end, 250.0 / reports);
             for (int n : levels) printf(" %d", n);
             printf("\n");
             draw.hints.dead_eye = true;
@@ -54,7 +75,7 @@
             }
             CHECK(lowest >= 6 && lowest < highest && highest == 8, "Fatigue ripples without losing solid resistance");
             pose(draw, 0.395f, 15);
-            CHECK(force(draw) <= 4 && draw.frames.back().game_rt == 255,
+            CHECK(force(draw) <= 6 && draw.frames.back().game_rt == 255 && draw.count("bow_anchor")==1,
                   "Hand relaxation drops resistance without injecting an arrow release");
             pose(draw, 0.297f, 6, 255, 0);
             CHECK(draw.frames.back().r2 == fx::off() && draw.count("bow_letdown") == 1 && !draw.count("bow_release"),
@@ -64,7 +85,7 @@
         pose(improved, 0.297f, 4);
         const int improved_preload = force(improved);
         pose(improved, 0.558f, 20);
-        CHECK(improved_preload == 3 && force(improved) == 8 &&
+        CHECK(improved_preload == 6 && force(improved) == 8 &&
                   fx::zones_of(improved.frames.back().r2)[2] == 8, "Improved bow preserves its firmer preload");
         Rig short_draw(cat.resolve_name("WEAPON_BOW"));
         pose(short_draw, 0.297f, 2);
@@ -79,7 +100,7 @@
         pose(live, 0.37f, 5);
         pose(live, 0.39f, 60);
         const int start = force(live);
-        CHECK(start == 2 && live.count("bow_creak") == 0 && live.frames.back().game_rt == 255,
+        CHECK(start == 5 && live.count("bow_creak") == 0 && live.frames.back().game_rt == 255,
               "stationary raised bow: RT reaches the game immediately, aim sway alone never draws");
         pose(live, 0.51f, 9);
         const int middle = force(live);

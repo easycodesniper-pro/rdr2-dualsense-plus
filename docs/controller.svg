@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="456" viewBox="0 0 1200 456" role="img" aria-labelledby="name desc">
+ <title id="name">DualSense Plus controller guide</title>
+ <desc id="desc">The Create key is left of the touchpad. Options is on the right. The PS button sits between the sticks. The left and right triggers are L2 and R2.</desc>
+ <defs>
+  <linearGradient id="dusk" x2="0" y2="1">
+   <stop stop-color="#181a1d"/><stop offset=".6" stop-color="#35201e"/><stop offset="1" stop-color="#aa3922"/>
+  </linearGradient>
+  <linearGradient id="shell" x2=".3" y2="1">
+   <stop stop-color="#fffbed"/><stop offset=".65" stop-color="#d8d6ce"/><stop offset="1" stop-color="#a09f9c"/>
+  </linearGradient>
+  <linearGradient id="pad" x2="0" y2="1">
+   <stop stop-color="#fbf6e9"/><stop offset="1" stop-color="#c8c8c2"/>
+  </linearGradient>
+  <g id="stick">
+   <circle r="51" fill="#282726" stroke="#141415" stroke-width="5"/>
+   <circle r="40" fill="#141414" stroke="#646160" stroke-width="2"/>
+   <circle r="33" fill="#373638" stroke="#17191c" stroke-width="7"/>
+   <circle r="31" fill="#2b2a2a" stroke="#726d65" stroke-width="3" stroke-dasharray="1.6 3"/>
+   <circle r="24" fill="#222324" stroke="#171718" stroke-width="2"/>
+  </g>
+  <g id="face"><circle r="20" fill="#f5f1e8" stroke="#9d9c95" stroke-width="2"/></g>
+  <path id="arrow" d="M-11 -53 Q-17 -52 -16 -46 L-15 -26 L0 -10 L15 -26 L16 -46 Q17 -52 11 -53Z" fill="#f8f5ec" stroke="#8e8c84" stroke-width="2.6"/>
+  <g id="pine" fill="#171718"><path d="M0 0 L-9 26 L-4 24 L-15 44 L-8 41 L-21 65 L-13 62 L-26 83 L-3 79 L-3 94 L3 94 L3 80 L25 83 L12 60 L21 65 L8 40 L15 44 L5 22 L10 26Z"/></g>
+  <g id="grip">
+   <path d="M458 86 L442 53 Q411 35 364 63 L353 104Z" fill="#25262a" stroke="#090a0b" stroke-width="5"/>
+   <path d="M589 82 C513 78 447 63 403 71 C349 76 327 100 306 169 C280 254 264 353 284 400 C295 429 324 419 341 400 L411 314 C435 286 465 271 504 262 L561 250 Z" fill="url(#shell)" stroke="#151518" stroke-width="5"/>
+   <path d="M311 181 C277 326 270 417 312 411 Q334 407 355 368 C286 410 303 275 311 181" fill="#a5a29c" opacity=".45"/>
+   <path d="M322 179 C317 237 351 270 399 256 Q415 251 433 227 Q439 222 450 240 L487 306 Q443 291 409 320 L342 397 C363 341 371 289 355 271 C328 250 312 221 322 179Z" fill="#262728"/>
+  </g>
+  <g id="target">
+   <circle r="11" fill="#bd3823" stroke="#fff6e0" stroke-width="2.5"/><circle r="4" fill="#fff6e0"/>
+  </g>
+ </defs>
+ <path fill="url(#dusk)" d="M0 0H1200V456H0Z"/>
+ <path fill="#913424" d="M0 343L91 303L154 338L232 295L332 324L521 287L747 337L857 282L932 333L1030 320L1100 272L1200 338V456H0Z"/>
+ <path fill="#5d2922" d="M0 327L43 346L89 325L157 357L200 350L314 382L433 328L580 419L803 325L884 372L942 337L1038 371L1140 316L1200 331V456H0Z"/>
+ <path fill="#34201e" d="M0 354L85 400L178 389L233 409L360 393L586 420L775 377L977 403L1092 371L1200 360V456H0Z"/>
+ <path fill="#171718" d="M0 391L154 422L243 415L330 436L588 405L780 425L899 414L957 424L1111 416L1200 385V456H0Z"/>
+ <use xlink:href="#pine" transform="translate(22 307) scale(1.15)"/><use xlink:href="#pine" transform="translate(64 347) scale(.82)"/><use xlink:href="#pine" transform="translate(103 376) scale(.55)"/><use xlink:href="#pine" transform="translate(1170 288) scale(1.34)"/><use xlink:href="#pine" transform="translate(1125 345) scale(.91)"/><use xlink:href="#pine" transform="translate(1095 366) scale(.7)"/>
+ <ellipse cx="600" cy="410" rx="275" ry="17" fill="#100f11" opacity=".65"/>
+ <use xlink:href="#grip"/><use xlink:href="#grip" transform="translate(1200 0) scale(-1 1)"/>
+ <path d="M435 80 Q600 68 765 80 L749 224 Q741 313 701 315 Q658 321 630 303 L570 303 Q542 321 499 315 Q459 313 451 224Z" fill="#18191b"/>
+ <path d="M446 86 Q600 65 754 86 L729 201 Q726 218 703 218 H497 Q474 218 471 201Z" fill="#e3472f"/>
+ <path d="M457 85 Q600 66 743 85 Q749 91 745 108 L721 198 Q719 208 705 209 H495 Q481 208 479 198 L455 108 Q451 91 457 85Z" fill="url(#pad)" stroke="#161719" stroke-width="4"/>
+ <use xlink:href="#stick" x="500" y="265"/><use xlink:href="#stick" x="700" y="265"/>
+ <g transform="translate(383 178)"><circle r="62" fill="#b5b4ad"/><use xlink:href="#arrow"/><use xlink:href="#arrow" transform="rotate(90)"/><use xlink:href="#arrow" transform="rotate(180)"/><use xlink:href="#arrow" transform="rotate(270)"/></g>
+ <g transform="translate(817 178)">
+  <use xlink:href="#face" y="-43"/><use xlink:href="#face" y="43"/><use xlink:href="#face" x="-43"/><use xlink:href="#face" x="43"/>
+  <path d="M0 -55 L-12 -36 H12Z M-9 34L9 52 M9 34L-9 52 M-53 -10H-33V10H-53Z" fill="none" stroke="#636264" stroke-width="3.4" stroke-linejoin="round"/>
+  <circle cx="43" r="11" fill="none" stroke="#636264" stroke-width="3.4"/>
+ </g>
+ <path d="M422 101L426 122M778 101L774 122" stroke="#17171a" stroke-width="17" stroke-linecap="round"/>
+ <path d="M410 90L414 94M420 85L421 91M431 86L428 92 M771 85H786 M771 90H786 M771 95H786" stroke="#444345" stroke-width="2.7" stroke-linecap="round"/>
+ <path d="M568 225H632M574 233H626" stroke="#686568" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+ <circle cx="600" cy="265" r="18" fill="#353334" stroke="#0b0c0d" stroke-width="3"/>
+ <path d="M588 293H612" stroke="#aaa7a0" stroke-width="5" stroke-linecap="round"/>
+ <g fill="none" stroke="#e56644" stroke-width="2.2" stroke-linejoin="round">
+  <path d="M48 84H278L305 46H403V57 M48 206H280L372 112H424 M48 311H258L482 151H577"/>
+  <path d="M1152 84H922L895 46H797V57 M1152 206H920L828 112H776 M1152 311H949L862 265H600"/>
+ </g>
+ <g fill="#fff2da" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="700" letter-spacing="2">
+  <text x="48" y="70">L2</text><text x="48" y="192">CREATE</text><text x="48" y="297">TOUCHPAD</text>
+  <g text-anchor="end"><text x="1152" y="70">R2</text><text x="1152" y="192">OPTIONS</text><text x="1152" y="297">PS</text></g>
+ </g>
+ <use xlink:href="#target" x="403" y="57"/><use xlink:href="#target" x="797" y="57"/><use xlink:href="#target" x="424" y="112"/><use xlink:href="#target" x="776" y="112"/><use xlink:href="#target" x="577" y="151"/><use xlink:href="#target" x="600" y="265"/>
+</svg>

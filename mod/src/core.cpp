@@ -118,7 +118,7 @@ void Core::load_data() {
     speaker_ui_ = c.flag("Speaker", "UI", true);
     const float spk_vol = spk_on ? c.num("Speaker", "Volume", 0.35f) : 0.0f;
     LOGI("speaker: %s (mode %d, volume %.2f)", spk_on ? "on" : "off", spk_mode, spk_vol);
-    LOGI("Speaker+ 1.7 loaded (progressive R2 bow tension, touchpad gestures, in-game draw and holster, leather bow, motion carry, whistle, wheel, action, reload, Dead Eye, reel)");
+    LOGI("Speaker+ 1.8 loaded (preloaded bow R2, string anchor, mechanical foley, touchpad gestures, in-game draw and holster, leather bow, motion carry, whistle, wheel, Dead Eye, reel)");
     if (ps_shortcuts_) LOGI("PS shortcuts enabled: Alt+Z on tap, Alt+F1 after %.0f ms", ps_hold_s_ * 1000);
     settings_ = Settings{};
     settings_.manual_action = c.flag("Triggers", "ManualCocking", true);
@@ -542,6 +542,8 @@ bool Core::on_input(const InputState& s, OutputState& out) {
     if (!in_menu && triggers_on_) {
         out.r2 = fx::scale(out.r2, trigger_strength_);
         out.l2 = fx::scale(out.l2, trigger_strength_);
+        out.bow_probe = in_game_ && weapon_active && s.t >= wheel_until_ && !wheel_open_ &&
+                        frame.state == "draw" && engine_->kind() == "bow" && out.r2[0] == fx::FEEDBACK;
     }
     if (!g.valid && !in_game_ && engine_) {        // standalone: engine state on the lightbar
         static const std::map<std::string, std::array<uint8_t, 3>> colors = {
